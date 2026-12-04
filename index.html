@@ -500,8 +500,8 @@
       return totalFee;
     }
 
-    function submitWorkRequest(repeatData) {
-      let works, kamgarCount, days;
+        function submitWorkRequest(repeatData) {
+      let works, kamgarCount, days, specialText = "";
 
       if (repeatData) {
         works = repeatData.works;
@@ -516,7 +516,48 @@
       if (works.length === 0) return alert("कृपया कम से कम एक काम चुनें!");
       if (kamgarCount < 1 || days < 1) return alert("कामगार और दिनों की संख्या सही डालें!");
 
-    }// START OF PART 4
+      const isSpecial = works.includes("⭐ Special Request");
+      if (isSpecial && !repeatData) {
+        specialText = document.getElementById('specialWorkDesc').value.trim();
+        if (!specialText) return alert("कृपया Special Request के बॉक्स में अपना काम लिखें!");
+        works = works.map(w => w === "⭐ Special Request" ? "⭐ Special Request (" + specialText + ")" : w);
+      }
+
+      const normalCount = works.filter(w => !w.startsWith("⭐ Special Request")).length;
+      const hasSpecial = works.some(w => w.startsWith("⭐ Special Request"));
+      const feePerSlot = (normalCount * days * 10) + (hasSpecial ? (days * 100) : 0);
+      const totalRequired = feePerSlot * kamgarCount;
+
+      if (currentUser.wallet < totalRequired) {
+        alert("⚠️ आपके वॉलेट में पर्याप्त पैसे नहीं हैं! आवश्यक फीस: ₹" + totalRequired + ", आपका बैलेंस: ₹" + currentUser.wallet + "। कृपया पहले वॉलेट में पैसे जोड़ें।");
+        openUpiModal();
+        return;
+      }
+
+      for (let i = 0; i < kamgarCount; i++) {
+        db.requests.unshift({
+          id: 'REQ' + Math.floor(1000 + Math.random() * 9000) + i,
+          malikId: currentUser.id,
+          malikName: currentUser.name,
+          malikMobile: currentUser.mobile,
+          works: works,
+          days: days,
+          fee: feePerSlot,
+          status: 'pending',
+          kamgarId: null,
+          kamgarName: null,
+          kamgarMobile: null,
+          malikDone: false,
+          kamgarDone: false,
+          targetKamgarId: repeatData ? repeatData.targetKamgarId : null
+        });
+      }
+
+      saveDb();
+      alert("✅ काम की रिक्वेस्ट भेज दी गई है! एक्सेप्ट होने पर ₹" + feePerSlot + " फीस कटेगी।");
+      renderMalikRequests();
+    }
+
     function renderMalikRequests() {
       const container = document.getElementById('malikRequestsContainer');
       const myReqs = db.requests.filter(r => r.malikId === currentUser.id);
