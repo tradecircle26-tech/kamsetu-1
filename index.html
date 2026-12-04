@@ -611,7 +611,8 @@
       const grid = document.getElementById('kamgarSkillList');
       grid.innerHTML = MASTER_WORKS.map(w => {
         const checked = currentUser.skills.includes(w) ? 'checked' : '';
-        return '<label class="work-item"><input type="checkbox" name="kamgarSkill" value="' + w + '" ' + checked + '><span>' + w + '</span></label>';
+        return '<label class="work-item"><input type="checkbox" name="kamgarSkill" value="${w}" ${currentUser.skills.includes(w) ? 'checked' : ''}>
+<span>' + w + '</span></label>';
       }).join('');
       renderKamgarDashboard();
     }
