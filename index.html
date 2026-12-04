@@ -166,7 +166,11 @@
         <h3>📢 नया काम पोस्ट करें (Request Kamgar)</h3>
         <div class="form-group">
           <label>1. काम चुनें (एक या एक से अधिक काम चुन सकते हैं):</label>
-          <div class="work-grid" id="malikWorkList"></div>
+          <div class="work-grid" id="malikWorkList"></div>        <div id="specialWorkBox" class="form-group hidden" style="margin-top:10px; background:#fefce8; padding:10px; border-radius:8px; border:1px solid #fde047;">
+          <label>⭐ Special Request का काम लिखें (उदा. AC रिपेयर, वेल्डिंग, गार्ड आदि):</label>
+          <input type="text" id="specialWorkDesc" placeholder="यहाँ अपना खास काम लिखें...">
+        </div>
+
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
           <div class="form-group">
@@ -296,7 +300,12 @@
     const MASTER_WORKS = [
       "राजमिस्त्री (Mason)", "मजदूर (Helper/Labour)", "प्लंबर (Plumber)", 
       "इलेक्ट्रीशियन (Electrician)", "पेंटर (Painter)", "बढ़ई (Carpenter)", 
-      "सफाई कर्मी (Cleaner)", "ड्राइवर (Driver)"
+      "सफाई कर्मी (Cleaner)", "ड्राइवर (Driver)",    const MASTER_WORKS = [
+      "राजमिस्त्री (Mason)", "मजदूर (Helper/Labour)", "प्लंबर (Plumber)", 
+      "इलेक्ट्रीशियन (Electrician)", "पेंटर (Painter)", "बढ़ई (Carpenter)", 
+      "सफाई कर्मी (Cleaner)", "ड्राइवर (Driver)", "⭐ Special Request"
+    ];
+
     ];
 
     let db = JSON.parse(localStorage.getItem('kaamsetu_db')) || {
@@ -487,7 +496,6 @@
       calculateMalikFee();
       renderMalikRequests();
     }
-
     function calculateMalikFee() {
       const selectedWorks = document.querySelectorAll('input[name="malikWork"]:checked').length;
       const kamgars = parseInt(document.getElementById('reqKamgarCount').value) || 0;
@@ -653,7 +661,8 @@
       const matchingReqs = db.requests.filter(r => {
         if (r.status !== 'pending') return false;
         if (r.targetKamgarId && r.targetKamgarId !== currentUser.id) return false;
-        return r.works.some(w => currentUser.skills.includes(w));
+        return r.works.some(w => currentUser.skills.some(skill => w.startsWith(skill)));
+
       });
 
       if (matchingReqs.length === 0) {
